@@ -1,0 +1,136 @@
+<Window x:Class="SmartPen.UI.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Focusable="True">
+
+    <Grid>
+        <!-- Ekran görüntüsü arka plan -->
+        <Image x:Name="ScreenshotImage"
+               Stretch="Fill"
+               IsHitTestVisible="False"/>
+
+        <!-- Hafif karartma katmanı — çizimler daha net görünsün -->
+        <Rectangle Fill="#0A000000" IsHitTestVisible="False"/>
+
+        <!-- Çizim canvas'ı -->
+        <Canvas x:Name="DrawCanvas"
+                Background="Transparent"
+                MouseDown="DrawCanvas_MouseDown"
+                MouseMove="DrawCanvas_MouseMove"
+                MouseUp="DrawCanvas_MouseUp"
+                Cursor="Cross"/>
+
+        <!-- Mini araç çubuğu -->
+        <Border x:Name="MiniToolbar"
+                Background="#F0FFFFFF"
+                CornerRadius="28"
+                Padding="10,8"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,18,0,0"
+                IsHitTestVisible="True">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.18" Color="#000000"/>
+            </Border.Effect>
+
+            <StackPanel Orientation="Horizontal">
+
+                <!-- Araçlar -->
+                <Button x:Name="BtnPen"     Click="Tool_Click" Tag="Pen"        ToolTip="Kalem (P)"           Style="{StaticResource OverlayToolButton}">
+                    <Ellipse Width="16" Height="16" Fill="#2E7D32"/>
+                </Button>
+                <Button x:Name="BtnHL"      Click="Tool_Click" Tag="Highlighter" ToolTip="Fosforlu (H)"        Style="{StaticResource OverlayToolButton}">
+                    <Rectangle Width="16" Height="10" Fill="#FF6F00" Opacity="0.6"/>
+                </Button>
+                <Button x:Name="BtnArrow"   Click="Tool_Click" Tag="Arrow"      ToolTip="Ok"                  Style="{StaticResource OverlayToolButton}">
+                    <TextBlock Text="→" FontSize="18" FontWeight="Bold" Foreground="#1976D2"/>
+                </Button>
+                <Button x:Name="BtnEraser"  Click="Tool_Click" Tag="Eraser"     ToolTip="Silgi (E)"            Style="{StaticResource OverlayToolButton}">
+                    <Rectangle Width="14" Height="14" Fill="#9E9E9E"/>
+                </Button>
+                <Button x:Name="BtnLaser"   Click="Tool_Click" Tag="Laser"      ToolTip="Lazer (L)"            Style="{StaticResource OverlayToolButton}">
+                    <Ellipse Width="12" Height="12" Fill="Red">
+                        <Ellipse.Effect>
+                            <DropShadowEffect Color="Red" BlurRadius="8" ShadowDepth="0" Opacity="0.8"/>
+                        </Ellipse.Effect>
+                    </Ellipse>
+                </Button>
+
+                <!-- Ayırıcı -->
+                <Rectangle Width="1" Fill="#DDDDDD" Margin="6,6"/>
+
+                <!-- Renkler -->
+                <Button Style="{StaticResource MiniColorButton}" Background="Black"    Click="Color_Click" Tag="Black"/>
+                <Button Style="{StaticResource MiniColorButton}" Background="Red"      Click="Color_Click" Tag="Red"/>
+                <Button Style="{StaticResource MiniColorButton}" Background="Blue"     Click="Color_Click" Tag="Blue"/>
+                <Button Style="{StaticResource MiniColorButton}" Background="Green"    Click="Color_Click" Tag="Green"/>
+                <Button Style="{StaticResource MiniColorButton}" Background="Yellow"   Click="Color_Click" Tag="Yellow"/>
+                <Button Style="{StaticResource MiniColorButton}" Background="Orange"   Click="Color_Click" Tag="Orange"/>
+                <Button Style="{StaticResource MiniColorButton}" Background="White"    Click="Color_Click" Tag="White"/>
+
+                <!-- Aktif renk göstergesi -->
+                <Border x:Name="ActiveColorBorder"
+                        Width="26" Height="26"
+                        CornerRadius="13"
+                        BorderThickness="2.5"
+                        BorderBrush="#FF6F00"
+                        Margin="6,0">
+                    <Border.Background>
+                        <SolidColorBrush x:Name="ActiveColorBrush" Color="Black"/>
+                    </Border.Background>
+                </Border>
+
+                <!-- Ayırıcı -->
+                <Rectangle Width="1" Fill="#DDDDDD" Margin="6,6"/>
+
+                <!-- Kalınlık -->
+                <TextBlock Text="Kal:" VerticalAlignment="Center" Margin="4,0,4,0"
+                           FontSize="12" Foreground="#555"/>
+                <Slider x:Name="ThicknessSlider"
+                        Width="80" Minimum="1" Maximum="40" Value="4"
+                        VerticalAlignment="Center"
+                        TickFrequency="1" IsSnapToTickEnabled="True"/>
+                <TextBlock Text="{Binding ElementName=ThicknessSlider, Path=Value, StringFormat={}{0:0}}"
+                           Width="22" TextAlignment="Right" VerticalAlignment="Center"
+                           Margin="4,0,0,0" FontWeight="SemiBold" FontSize="12" Foreground="#333"/>
+
+                <!-- Ayırıcı -->
+                <Rectangle Width="1" Fill="#DDDDDD" Margin="6,6"/>
+
+                <!-- Eylemler -->
+                <Button Content="↶" FontSize="18" ToolTip="Geri Al (Ctrl+Z)"
+                        Style="{StaticResource OverlayToolButton}" Click="Undo_Click"/>
+                <Button Content="🗑" FontSize="16" ToolTip="Tümünü Temizle"
+                        Style="{StaticResource OverlayToolButton}" Click="ClearAll_Click"/>
+                <Button Content="💾" FontSize="16" ToolTip="PNG olarak kaydet"
+                        Style="{StaticResource OverlayToolButton}" Click="Save_Click"/>
+
+                <!-- Ayırıcı -->
+                <Rectangle Width="1" Fill="#DDDDDD" Margin="6,6"/>
+
+                <!-- Kapat -->
+                <Button x:Name="BtnClose"
+                        Content="✕"
+                        FontSize="15" FontWeight="Bold"
+                        Foreground="#888"
+                        Style="{StaticResource OverlayToolButton}"
+                        ToolTip="Kapat (Esc veya Ctrl+Shift+D)"
+                        Click="Close_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Mod etiketi (sol üst köşe) -->
+        <Border HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="18,18" Background="#CC000000" CornerRadius="6"
+                Padding="10,5" IsHitTestVisible="False">
+            <TextBlock x:Name="ModeLabel"
+                       Text="Ekran Üzeri Çizim  |  Esc ile kapat"
+                       Foreground="White" FontSize="12" FontFamily="Segoe UI"/>
+        </Border>
+    </Grid>
+</Window>
